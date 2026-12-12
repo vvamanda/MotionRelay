@@ -1,0 +1,125 @@
+# @package _global_
+data:
+  _target_: motionrelay.data.datamodule.GenerationDataModule
+  limit_each_trainset: null
+  train_subset_ratio: null
+  rotation_representation: ${representation.rotation_representation}
+  dataset_opts:
+    train:
+      humanml3d_motion_g1:
+        _target_: motionrelay.data.g1_motion.G1MotionDataset
+        dataset_root: ${paths.text}/g1
+        info_path: ${paths.text}/info.yaml
+        labels_root: ${paths.text}/labels
+        split: train
+        fps: 50.0
+        sequence_duration: 5.0
+        chunk_wise: true
+        chunk_size: 250
+        history_window_size: 250
+        num_prev_states: ${representation.num_prev_states}
+        canonical_frame_idx: ${representation.canonical_frame_idx}
+        rotation_representation: ${representation.rotation_representation}
+        sample_by_segment: true
+        skip_missing_labels: false
+        use_text: false
+        use_audio: false
+        audio_dim: 35
+        use_human_motion: false
+        human_motion_dim: 66
+        exhaustive_train_slicing: false
+        train_window_policy: random
+    val:
+      humanml3d_motion_g1:
+        _target_: motionrelay.data.g1_motion.G1MotionDataset
+        dataset_root: ${paths.text}/g1
+        info_path: ${paths.text}/info.yaml
+        labels_root: ${paths.text}/labels
+        split: val
+        fps: 50.0
+        sequence_duration: 5.0
+        chunk_wise: true
+        chunk_size: 250
+        history_window_size: 250
+        num_prev_states: ${representation.num_prev_states}
+        canonical_frame_idx: ${representation.canonical_frame_idx}
+        rotation_representation: ${representation.rotation_representation}
+        sample_by_segment: true
+        skip_missing_labels: false
+        eval_window_policy: uniform
+        eval_num_windows: 1
+        use_text: false
+        use_audio: false
+        audio_dim: 35
+        use_human_motion: false
+        human_motion_dim: 66
+        exhaustive_train_slicing: false
+  loader_opts:
+    train:
+      batch_size: 96
+      num_workers: 8
+      prefetch_factor: 2
+    val:
+      batch_size: 64
+      num_workers: 4
+      prefetch_factor: 2
+loss:
+  _target_: motionrelay.models.losses.motion.MotionLoss
+  simple_root_pos: 2.0
+  simple_root_rot: 2.0
+  simple_joint_dof: 0.25
+  simple_body_pos: 0.1
+  body_pos_consistency: 0.1
+  vel_root_pos: 1.0
+  vel_root_rot: 0.1
+  vel_joint_dof: 0.05
+  fk_body_pos: 0.2
+  fk_body_rot: 0.1
+  body_vel: 0.1
+  terrain_penetration: 5.0
+  contact_height: 2.0
+  contact_velocity: 0.01
+  seam_root_pos: 0.0
+  seam_root_rot: 0.0
+  seam_joint_dof: 0.0
+  seam_body_pos: 0.0
+  contact_height_threshold: 0.03
+  contact_velocity_threshold: 0.5
+  loss_term_clips:
+    terrain_penetration: 1.0
+    contact_height: 1.0
+    contact_velocity: 10.0
+model:
+  _target_: motionrelay.models.motion_vae.MotionVAETrainer
+  _recursive_: false
+  representation: ${representation}
+  vae:
+    _target_: motionrelay.models.temporal_vae.TemporalMotionVAE
+    input_dim: ${representation.feat_dim}
+    latent_dim: 64
+    width: 512
+    depth: 3
+    dilation_growth_rate: 3
+    temporal_compression: 1
+    num_stages: 2
+    use_attention: true
+    num_heads: 4
+    dropout: 0.1
+  reconstruction_weight: 1.0
+  velocity_weight: 0.5
+  acceleration_weight: 0.25
+  boundary_reconstruction_weight: 2.0
+  boundary_frames: 10
+  kl_weight: 0.0001
+  motion_loss: ${loss}
+  motion_loss_weight: 1.0
+  optimizer:
+    lr: 0.0001
+    weight_decay: 0.0
+  scheduler:
+    warmup_steps: 500
+    warmup_start_factor: 0.001
+    t_max: 10000
+    eta_min: 1.0e-06
+seed: 3407
+exp_name: vae

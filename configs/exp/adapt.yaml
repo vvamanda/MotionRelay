@@ -1,0 +1,24 @@
+# @package _global_
+defaults:
+  - text
+  - _self_
+
+model:
+  prefix_inpaint_train: false
+  optimizer:
+    lr: 1.0e-05
+  scheduler:
+    warmup_steps: 500
+    warmup_start_factor: 0.1
+    t_max: 50000
+trainer:
+  max_steps: 50000
+  val_check_interval: 2500
+callbacks:
+  checkpoint:
+    every_n_train_steps: 5000
+  divergence_guard:
+    warmup_steps: 500
+seed: 1234
+init_weights_only_ckpt: ${paths.output_root}/text/checkpoints/last.ckpt
+exp_name: adapt

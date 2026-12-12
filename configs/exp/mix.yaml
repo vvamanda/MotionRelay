@@ -1,0 +1,78 @@
+# @package _global_
+defaults:
+  - adapt
+  - _self_
+
+data:
+  dataset_opts:
+    train:
+      finedance_music_g1:
+        _target_: motionrelay.data.g1_motion.G1MotionDataset
+        dataset_root: ${paths.music}/record_traj/g1
+        info_path: ${paths.music}/record_traj/info_flow_val.yaml
+        audio_dir: ${paths.music}/music_npy
+        split: train
+        fps: 50.0
+        sequence_duration: 5.0
+        chunk_wise: true
+        chunk_size: 250
+        history_window_size: 250
+        num_prev_states: ${representation.num_prev_states}
+        canonical_frame_idx: ${representation.canonical_frame_idx}
+        rotation_representation: ${representation.rotation_representation}
+        sample_by_segment: false
+        include_style_in_caption: false
+        skip_missing_labels: true
+        use_text: false
+        use_audio: true
+        audio_dim: 35
+        require_audio: true
+        use_human_motion: false
+        human_motion_dim: 66
+        exhaustive_train_slicing: true
+        train_window_policy: exhaustive
+        train_window_stride: 250
+    val:
+      finedance_music_g1:
+        _target_: motionrelay.data.g1_motion.G1MotionDataset
+        dataset_root: ${paths.music}/record_traj/g1
+        info_path: ${paths.music}/record_traj/info_flow_val.yaml
+        audio_dir: ${paths.music}/music_npy
+        split: val
+        fps: 50.0
+        sequence_duration: 5.0
+        chunk_wise: true
+        chunk_size: 250
+        history_window_size: 250
+        num_prev_states: ${representation.num_prev_states}
+        canonical_frame_idx: ${representation.canonical_frame_idx}
+        rotation_representation: ${representation.rotation_representation}
+        sample_by_segment: false
+        include_style_in_caption: false
+        skip_missing_labels: true
+        eval_window_policy: uniform
+        eval_num_windows: 1
+        use_text: false
+        use_audio: true
+        audio_dim: 35
+        require_audio: true
+        use_human_motion: false
+        human_motion_dim: 66
+        exhaustive_train_slicing: false
+  train_dataset_weights:
+    humanml3d_text_g1: 0.7
+    finedance_music_g1: 0.3
+  train_num_samples_per_epoch: null
+model:
+  use_audio: true
+  optimizer:
+    lr: 5.0e-06
+  scheduler:
+    t_max: 20000
+trainer:
+  max_steps: 20000
+  val_check_interval: 2000
+  use_distributed_sampler: false
+init_weights_only_ckpt: ${paths.output_root}/adapt/checkpoints/last.ckpt
+init_weights_strict: false
+exp_name: mix

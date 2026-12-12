@@ -1,0 +1,68 @@
+defaults:
+- _self_
+- exp: teacher
+paths:
+  output_root: ${oc.env:OUTPUT_ROOT,outputs}
+  text: ${oc.env:TEXT_ROOT,data/humanml3d}
+  music: ${oc.env:MUSIC_ROOT,data/finedance}
+  stats: ${oc.env:STATS_ROOT,data/stats}
+  vae: ${oc.env:VAE_CKPT,${paths.output_root}/refine/checkpoints/last.ckpt}
+representation:
+  _target_: motionrelay.motion.representation.G1MotionRepresentation
+  stats_path: ${paths.stats}/g1_125d_stats.json
+  kinematics_path: assets/robots/g1/g1_kinematics.json
+  num_prev_states: 250
+  canonical_frame_idx: 249
+  feat_dim: 125
+  sequence_length: 250
+  rotation_representation: rot6d
+trainer:
+  accelerator: gpu
+  devices: 4
+  strategy: ddp
+  max_steps: 10000
+  val_check_interval: 1000
+  log_every_n_steps: 10
+  precision: bf16-mixed
+  gradient_clip_val: 1.0
+  gradient_clip_algorithm: norm
+  enable_checkpointing: true
+  num_sanity_val_steps: 2
+  check_val_every_n_epoch: null
+  use_distributed_sampler: true
+  accumulate_grad_batches: 1
+  limit_val_batches: 100
+callbacks:
+  checkpoint:
+    _target_: pytorch_lightning.callbacks.ModelCheckpoint
+    dirpath: ${output_dir}/checkpoints
+    filename: s{step:06d}
+    every_n_train_steps: 1000
+    save_top_k: -1
+    save_last: true
+  global_step_progress:
+    _target_: motionrelay.training.callbacks.global_step_progress.GlobalStepProgressBar
+  lr_monitor: null
+  grad_norm_monitor: null
+  training_diagnostics: null
+  divergence_guard:
+    _target_: motionrelay.training.callbacks.divergence_guard.DivergenceGuard
+    dirpath: ${output_dir}/diagnostics
+    warmup_steps: 500
+    max_loss: 1000.0
+    loss_patience: 4
+    max_grad_norm: null
+    capture_loss_term_grad_norms: false
+    norm_type: 2.0
+  speed_timer:
+    _target_: motionrelay.training.callbacks.speed_timer.SpeedTimer
+task: fit
+ckpt_path: null
+init_weights_only_ckpt: null
+init_weights_strict: true
+output_dir: ${paths.output_root}/${exp_name}
+checkpoint_io:
+  _target_: motionrelay.utils.checkpoint_io.DirectTorchCheckpointIO
+hydra:
+  run:
+    dir: ${output_dir}/hydra

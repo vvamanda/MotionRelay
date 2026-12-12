@@ -1,0 +1,25 @@
+# @package _global_
+defaults:
+  - ground
+  - _self_
+
+loss:
+  contact_height: 15.0
+model:
+  optimizer:
+    lr: 2.0e-06
+    ground_lr: 0.0001
+  scheduler:
+    warmup_steps: 250
+    t_max: 5000
+trainer:
+  max_steps: 5000
+  val_check_interval: 1000
+callbacks:
+  checkpoint:
+    every_n_train_steps: 1000
+  divergence_guard:
+    warmup_steps: 250
+init_weights_only_ckpt: ${paths.output_root}/ground/checkpoints/last.ckpt
+init_weights_strict: true
+exp_name: teacher

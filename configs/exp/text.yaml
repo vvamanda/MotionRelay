@@ -1,0 +1,231 @@
+# @package _global_
+data:
+  _target_: motionrelay.data.datamodule.GenerationDataModule
+  limit_each_trainset: null
+  train_subset_ratio: null
+  rotation_representation: ${representation.rotation_representation}
+  dataset_opts:
+    train:
+      humanml3d_text_g1:
+        _target_: motionrelay.data.g1_motion.G1MotionDataset
+        dataset_root: ${paths.text}/g1
+        info_path: ${paths.text}/info.yaml
+        labels_root: ${paths.text}/labels
+        split: train
+        fps: 50.0
+        sequence_duration: 5.0
+        chunk_wise: true
+        chunk_size: 250
+        history_window_size: 250
+        num_prev_states: ${representation.num_prev_states}
+        canonical_frame_idx: ${representation.canonical_frame_idx}
+        rotation_representation: ${representation.rotation_representation}
+        sample_by_segment: true
+        include_style_in_caption: false
+        skip_missing_labels: false
+        use_text: true
+        use_audio: false
+        audio_dim: 35
+        use_human_motion: false
+        human_motion_dim: 66
+        exhaustive_train_slicing: false
+        train_window_policy: random
+    val:
+      humanml3d_text_g1:
+        _target_: motionrelay.data.g1_motion.G1MotionDataset
+        dataset_root: ${paths.text}/g1
+        info_path: ${paths.text}/info.yaml
+        labels_root: ${paths.text}/labels
+        split: val
+        fps: 50.0
+        sequence_duration: 5.0
+        chunk_wise: true
+        chunk_size: 250
+        history_window_size: 250
+        num_prev_states: ${representation.num_prev_states}
+        canonical_frame_idx: ${representation.canonical_frame_idx}
+        rotation_representation: ${representation.rotation_representation}
+        sample_by_segment: true
+        include_style_in_caption: false
+        skip_missing_labels: false
+        eval_window_policy: uniform
+        eval_num_windows: 1
+        use_text: true
+        use_audio: false
+        audio_dim: 35
+        use_human_motion: false
+        human_motion_dim: 66
+        exhaustive_train_slicing: false
+    test:
+      humanml3d_text_g1:
+        _target_: motionrelay.data.g1_motion.G1MotionDataset
+        dataset_root: ${paths.text}/g1
+        info_path: ${paths.text}/info.yaml
+        labels_root: ${paths.text}/labels
+        split: test
+        fps: 50.0
+        sequence_duration: 5.0
+        chunk_wise: true
+        chunk_size: 250
+        history_window_size: 250
+        num_prev_states: ${representation.num_prev_states}
+        canonical_frame_idx: ${representation.canonical_frame_idx}
+        rotation_representation: ${representation.rotation_representation}
+        sample_by_segment: true
+        include_style_in_caption: false
+        skip_missing_labels: false
+        eval_window_policy: uniform
+        eval_num_windows: 1
+        use_text: true
+        use_audio: false
+        audio_dim: 35
+        use_human_motion: false
+        human_motion_dim: 66
+        exhaustive_train_slicing: false
+  loader_opts:
+    train:
+      batch_size: 96
+      num_workers: 8
+      prefetch_factor: 2
+    val:
+      batch_size: 64
+      num_workers: 4
+      prefetch_factor: 2
+    test:
+      batch_size: 64
+      num_workers: 4
+      prefetch_factor: 2
+denoiser:
+  _target_: motionrelay.models.denoisers.transformer.MotionTransformerDenoiser
+  input_dim: 64
+  hidden_dim: 512
+  num_layers: 10
+  num_heads: 8
+  mlp_ratio: 4.0
+  text_dim: 768
+  dropout: 0.1
+  rope_base: 10000.0
+  audio_local_attn_window: 8
+  human_motion_local_attn_window: 2
+  use_human_motion_local_attn: false
+diffusion:
+  _target_: motionrelay.models.diffusion.flow_matching.FlowMatchingProcess
+  timesteps: 1000
+  sampling_steps: 50
+  cfg_scale: 2.5
+  timestep_sampling: uniform
+  logit_normal_mean: 0.0
+  logit_normal_std: 1.0
+  loss_weighting: uniform
+  x0_reconstruction_weight: 1.0
+  x0_acceleration_weight: 0.25
+  x0_temporal_channel_start: 0
+  x0_temporal_velocity_weight: 0.25
+  x0_temporal_acceleration_weight: 0.0
+  solver: euler
+loss:
+  _target_: motionrelay.models.losses.motion.MotionLoss
+  simple_root_pos: 1.0
+  simple_root_rot: 1.0
+  simple_joint_dof: 0.5
+  simple_body_pos: 0.5
+  body_pos_consistency: 1.0
+  vel_root_pos: 0.5
+  vel_root_rot: 0.02
+  vel_joint_dof: 0.05
+  fk_body_pos: 0.5
+  fk_body_rot: 0.1
+  body_vel: 0.05
+  terrain_penetration: 15.0
+  contact_height: 5.0
+  contact_velocity: 0.2
+  seam_root_pos: 1.0
+  seam_root_rot: 1.0
+  seam_joint_dof: 0.5
+  seam_body_pos: 0.5
+  transition_velocity: 2.0
+  transition_acceleration: 5.0
+  transition_jerk: 10.0
+  contact_height_threshold: 0.03
+  contact_velocity_threshold: 0.5
+  loss_term_clips:
+    transition_velocity: 5.0
+    transition_acceleration: 5.0
+    transition_jerk: 5.0
+model:
+  _target_: motionrelay.models.motion_generator.MotionGenerator
+  _recursive_: false
+  representation: ${representation}
+  denoiser: ${denoiser}
+  diffusion: ${diffusion}
+  loss: ${loss}
+  motion_vae:
+    _target_: motionrelay.models.temporal_vae.TemporalMotionVAE
+    input_dim: ${representation.feat_dim}
+    latent_dim: 64
+    width: 512
+    depth: 3
+    dilation_growth_rate: 3
+    temporal_compression: 1
+    num_stages: 2
+    use_attention: true
+    num_heads: 4
+    dropout: 0.1
+    checkpoint_path: ${paths.vae}
+    checkpoint_prefix: vae.
+    latent_stats_path: ${paths.stats}/latent_stats_train.npz
+    freeze: true
+  text_encoder:
+    _target_: motionrelay.models.conditions.t5.FrozenT5TextEncoder
+    model_name: ${oc.env:T5_BASE_MODEL,models/t5-base}
+    max_length: 50
+    output_dim: 768
+  diffusion_target: future
+  condition_dim: ${denoiser.hidden_dim}
+  text_mask_prob: 0.2
+  history_mask_prob: 0.1
+  use_audio: false
+  audio_dim: 35
+  audio_mask_prob: 0.1
+  use_human_motion: false
+  human_motion_dim: 66
+  human_motion_mask_prob: 0.5
+  frame_cond_injection: per_layer_film
+  chunk_wise: true
+  chunk_size: 250
+  history_window_size: 250
+  teacher_forcing: true
+  rollout_segments: 1
+  history_self_condition_prob: 0.0
+  prefix_inpaint: true
+  prefix_inpaint_overlap: 50
+  prefix_inpaint_train: true
+  prefix_inpaint_generate: true
+  prefix_inpaint_motion_loss_include_known: false
+  prefix_transition_loss_frames: 12
+  prefix_transition_blend_frames: 12
+  chunk_transition_blend_frames: 0
+  log_loss_term_grad_norms: false
+  loss_term_grad_norm_every_n_steps: 100
+  loss_term_grad_norm_norm_type: 2.0
+  optimizer:
+    lr: 3.0e-05
+    weight_decay: 0.01
+  scheduler:
+    type: linear_warmup_cosine
+    warmup_steps: 5000
+    warmup_start_factor: 0.0001
+    t_max: 200000
+    eta_min: 1.0e-06
+  validation_rollout_frames: 0
+trainer:
+  strategy: ddp_find_unused_parameters_true
+  max_steps: 200000
+  val_check_interval: 5000
+callbacks:
+  checkpoint:
+    every_n_train_steps: 10000
+  divergence_guard:
+    warmup_steps: 5000
+seed: 3407
+exp_name: text

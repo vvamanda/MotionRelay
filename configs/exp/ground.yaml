@@ -1,0 +1,18 @@
+# @package _global_
+defaults:
+  - cag
+  - _self_
+
+model:
+  scheduler:
+    t_max: 10000
+  use_ground_condition: true
+  ground_condition_hidden_dim: 128
+trainer:
+  max_steps: 10000
+callbacks:
+  checkpoint:
+    every_n_train_steps: 2500
+init_weights_only_ckpt: ${paths.output_root}/cag/checkpoints/last.ckpt
+init_weights_strict: false
+exp_name: ground

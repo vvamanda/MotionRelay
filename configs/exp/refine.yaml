@@ -1,0 +1,33 @@
+# @package _global_
+defaults:
+  - vae
+  - _self_
+
+model:
+  joint_peak_reconstruction_weight: 0.25
+  joint_peak_velocity_weight: 0.25
+  joint_peak_acceleration_weight: 0.5
+  joint_peak_jerk_weight: 0.25
+  joint_limit_weight: 0.5
+  joint_peak_fraction: 0.02
+  torso_joint_multiplier: 5.0
+  torso_joint_names:
+  - waist_yaw_joint
+  - waist_roll_joint
+  - waist_pitch_joint
+  optimizer:
+    lr: 2.0e-05
+  scheduler:
+    warmup_steps: 250
+    warmup_start_factor: 0.01
+    t_max: 5000
+trainer:
+  max_steps: 5000
+  val_check_interval: 500
+callbacks:
+  checkpoint:
+    every_n_train_steps: 500
+  divergence_guard:
+    warmup_steps: 250
+init_weights_only_ckpt: ${paths.output_root}/vae/checkpoints/last.ckpt
+exp_name: refine

@@ -1,0 +1,58 @@
+# @package _global_
+defaults:
+  - teacher
+  - _self_
+
+data:
+  dataset_opts:
+    train:
+      humanml3d_text_g1:
+        sequence_duration: 5.0
+        chunk_size: 250
+      finedance_music_g1:
+        sequence_duration: 5.0
+        chunk_size: 250
+  loader_opts:
+    train:
+      batch_size: 16
+      num_workers: 4
+      prefetch_factor: 1
+model:
+  text_mask_prob: 0.0
+  history_mask_prob: 0.0
+  audio_mask_prob: 0.0
+  human_motion_mask_prob: 0.0
+  rollout_segments: 1
+  history_self_condition_prob: 0.0
+  scheduler: null
+  min_rollout_segments: 1
+trainer:
+  val_check_interval: 5000
+  num_sanity_val_steps: 0
+  limit_val_batches: 0
+  accumulate_grad_batches: 1
+callbacks:
+  divergence_guard: null
+seed: 3407
+init_weights_only_ckpt: null
+exp_name: student
+distillation:
+  teacher_ckpt: ${oc.env:TEACHER_CKPT,${paths.output_root}/teacher/checkpoints/last.ckpt}
+  student_init_ckpt: ${distillation.teacher_ckpt}
+  require_teacher_ckpt: true
+  load_strict: true
+  num_student_steps: 4
+  student_lr: 1.0e-06
+  weight_decay: 0.01
+  console_log_every_n_steps: 50
+  hard_prefix_each_step: true
+  gradient_clip_val: ${trainer.gradient_clip_val}
+  no_prefix_prob: 0.5
+  teacher_sampling_steps: 50
+  teacher_cfg_text_scale: 2.5
+  teacher_cfg_audio_scale: 1.0
+  endpoint_weight: 1.0
+  trajectory_weight: 0.1
+  supervised_warmup_steps: 200
+  supervised_total_steps: 5000
+  supervised_min_lr: 2.0e-07

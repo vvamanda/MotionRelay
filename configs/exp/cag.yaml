@@ -1,0 +1,30 @@
+# @package _global_
+defaults:
+  - mix
+  - _self_
+
+data:
+  dataset_opts:
+    train:
+      humanml3d_text_g1:
+        sequence_duration: 9.0
+        chunk_size: 450
+      finedance_music_g1:
+        sequence_duration: 9.0
+        chunk_size: 450
+        train_window_stride: 200
+        train_slice_stride: 200
+  loader_opts:
+    train:
+      batch_size: 48
+model:
+  rollout_segments: 2
+  history_self_condition_prob: 0.25
+  prefix_inpaint_train: true
+  min_rollout_segments: 2
+  ear_training_max_delay: 30
+trainer:
+  accumulate_grad_batches: 2
+init_weights_only_ckpt: ${paths.output_root}/mix/checkpoints/last.ckpt
+init_weights_strict: true
+exp_name: cag
