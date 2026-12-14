@@ -9,7 +9,7 @@
 Install the [generator and model resources](installation.md) first. The generator runs in MotionRelay's uv environment. The tracker runs in a separate environment with the following resources.
 
 - A compatible [MimicLite](https://github.com/Roboparty/MimicLite) checkout with `active-adaptation/`, `mimic-lite/`, and `any4hdmi/src/`. The tracking interpreter uses Python 3.11, mjlab 1.6.0, PyTorch 2.11 with CUDA 12.8, PyZMQ, and SciPy.
-- A trusted G1 policy checkpoint containing its training configuration (`cfg`). Supplement B.3 distinguishes the common tracker used for baseline comparisons from the adapted tracker used for full-system evaluation. The policy affects the executed motion.
+- Your own compatible G1 policy checkpoint containing its training configuration (`cfg`). The [MotionRelay model release](https://huggingface.co/vvamanda/MotionRelay) does not include a tracking policy.
 - An any4hdmi bootstrap dataset with `manifest.json`, a resolvable `mjcf` or `mjcf_path` entry, cached G1 assets, and a compatible motion file. The bridge uses the clip to initialize the environment, then replaces it with the live reference.
 
 From the repository root, set these paths to your local installation.
@@ -17,7 +17,7 @@ From the repository root, set these paths to your local installation.
 ```bash
 export TRACKING_ROOT="$PWD/external/MimicLite"
 export TRACKING_PYTHON="$TRACKING_ROOT/active-adaptation/venv/mjlab/.venv/bin/python"
-export TRACKING_POLICY="$PWD/models/checkpoint_4000.pt"
+export TRACKING_POLICY="/path/to/your/g1_policy.pt"
 export TRACKING_DATA="$PWD/data/bootstrap"
 export TRACKING_DEVICE=cuda:0
 ```
@@ -67,8 +67,6 @@ scripts/visualize.sh "$OUTPUT_ROOT/ear.npz" --key executed_qpos_36 --output "$OU
 Compute the achieved rate as `len(sim_steps) / execution_seconds`. The 50 Hz target depends on the host and GPU load. [Figure S2](../assets/figures/simulation.png) shows reference poses in blue, tracked poses in orange, and EAR updates in purple.
 
 ## Real-world deployment
-
-**Real-World Deployment Code: Coming Soon.**
 
 The [paper and supplement](https://arxiv.org/html/2612.05191v1) report a physical G1 experiment with generation on an external RTX 4070 Laptop GPU and TensorRT tracking on the robot's Jetson Orin NX. The repository covers local planning and simulation. It does not include the onboard controller, hardware communication stack, or deployment fallback.
 

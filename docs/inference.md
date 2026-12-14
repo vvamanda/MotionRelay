@@ -43,7 +43,7 @@ scripts/infer_music.sh --seed-motion assets/examples/music_pose.npz \
 
 ### Sampling Options
 
-Switch from Student-4 (default) to Teacher-50 with `--model teacher`.
+To switch from Student-4 (default) to Teacher-50, [download `teacher-50.ckpt`](../README.md#pretrained-models) and use `--model teacher`.
 
 ```bash
 scripts/infer_text.sh --text "person is walking normally in a circle" --model teacher --output outputs/teacher.npz

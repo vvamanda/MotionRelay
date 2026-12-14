@@ -17,7 +17,7 @@ The project uses Python 3.10. To install the locked environment directly, run `u
 
 ## Model Resources
 
-The inference scripts use `models/motionrelay/` by default. Set `MOTIONRELAY_MODEL_DIR` to use another directory. Individual overrides take precedence.
+Follow the [download instructions](../README.md#pretrained-models) to install the [Hugging Face checkpoints](https://huggingface.co/vvamanda/MotionRelay) in `models/motionrelay/`. Set `MOTIONRELAY_MODEL_DIR` to use another directory. Individual overrides take precedence.
 
 | Relative path | Override |
 |:--|:--|
@@ -26,9 +26,9 @@ The inference scripts use `models/motionrelay/` by default. Set `MOTIONRELAY_MOD
 | `teacher-50.ckpt` | `TEACHER_CKPT` |
 | `stats/` | `STATS_ROOT` |
 
-Use the VAE and one generator. Keep their matching `g1_125d_stats.json` and `latent_stats_train.npz` together in `stats/`. See [Local checkpoints](inference.md#local-checkpoints) for training outputs.
+Student-4 and Teacher-50 share the same VAE and statistics. Keep `g1_125d_stats.json` and `latent_stats_train.npz` together in `stats/`. See [Local checkpoints](inference.md#local-checkpoints) for training outputs.
 
-[T5-base](https://huggingface.co/google-t5/t5-base) encodes text prompts. Place the model and tokenizer in `models/t5-base/`, point `T5_BASE_MODEL` to a local snapshot, or load them from Hugging Face:
+[T5-base](https://huggingface.co/google-t5/t5-base) encodes text prompts. The generator requires the model and tokenizer at initialization, even for music inference. Place them in `models/t5-base/`, point `T5_BASE_MODEL` to a local snapshot, or load them from Hugging Face:
 
 ```bash
 export T5_BASE_MODEL=google-t5/t5-base

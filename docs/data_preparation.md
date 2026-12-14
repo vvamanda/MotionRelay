@@ -4,7 +4,7 @@
 
 The paper retargets source motion to Unitree G1 with [GMR](https://github.com/YanjieZe/GMR), then records the trajectories executed by a privileged tracking policy in simulation. This repository starts from those **tracked exports**. HumanML3D captions and FineDance audio alone are insufficient to reconstruct the training set.
 
-If you already have the layout below, go straight to [training](training.md). For inference, only the [model resources](installation.md#model-resources) and [example inputs](inference.md) are needed.
+Training datasets are not included in the model release. If you already have the layout below, go straight to [training](training.md). For offline inference, use the [pretrained models](../README.md#pretrained-models) and [example inputs](inference.md#example-inputs).
 
 ## Prepared layout
 

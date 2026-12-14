@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://arxiv.org/abs/2612.05191">Paper</a> · Project Page (Coming Soon) · Hugging Face (Coming Soon)</strong>
+  <strong><a href="https://arxiv.org/abs/2612.05191">Paper</a> · Project Page (Coming Soon) · <a href="https://huggingface.co/vvamanda/MotionRelay">Hugging Face</a></strong>
 </p>
 
 ![MotionRelay on Unitree G1, from text-guided gestures to a continuous minute-long dance.](assets/figures/teaser.png)
@@ -36,11 +36,22 @@ See the [installation guide](docs/installation.md) for CUDA, FFmpeg, and environ
 
 ## Pretrained Models
 
-Pretrained checkpoints and normalization statistics will be available on Hugging Face soon.
+Download **Student-4** (default), the temporal VAE, and normalization statistics from [Hugging Face](https://huggingface.co/vvamanda/MotionRelay):
 
-<!-- TODO: Add download links for the pretrained MotionRelay checkpoints and normalization statistics. -->
+```bash
+uvx hf download vvamanda/MotionRelay \
+  vae.ckpt student-4.ckpt \
+  stats/g1_125d_stats.json stats/latent_stats_train.npz \
+  --local-dir models/motionrelay
 
-Place matching MotionRelay files in `models/motionrelay/` or set `MOTIONRELAY_MODEL_DIR` to their directory.
+export T5_BASE_MODEL=google-t5/t5-base
+```
+
+For [Teacher-50 inference](docs/inference.md#sampling-options), download the additional checkpoint:
+
+```bash
+uvx hf download vvamanda/MotionRelay teacher-50.ckpt --local-dir models/motionrelay
+```
 
 ```text
 models/motionrelay/
@@ -52,7 +63,7 @@ models/motionrelay/
     └── latent_stats_train.npz
 ```
 
-**Text encoder.** MotionRelay uses [T5-base](https://huggingface.co/google-t5/t5-base) to encode text prompts. Place it in `models/t5-base/` or run `export T5_BASE_MODEL=google-t5/t5-base` to load it from Hugging Face.
+MotionRelay uses [T5-base](https://huggingface.co/google-t5/t5-base) to encode text prompts. See [model resources](docs/installation.md#model-resources) for local T5 setup and custom paths.
 
 ## Inference
 ### Offline Inference
@@ -71,7 +82,7 @@ See the [inference guide](docs/inference.md#custom-inputs) to change the prompt,
 
 ### Online Inference with EAR
 
-Set up the [MimicLite environment and G1 policy](docs/tracking.md#mimiclite-setup) first. The generator plans the next segment while MimicLite tracks the current reference in physics simulation at a target control rate of 50 Hz.
+Set up [MimicLite](docs/tracking.md#mimiclite-setup) with your own compatible G1 tracking policy. The generator plans the next segment while MimicLite tracks the current reference in physics simulation at a target control rate of 50 Hz.
 
 ```bash
 scripts/infer_ear.sh --text "person is walking normally in a circle"
@@ -80,7 +91,7 @@ EAR_OUTPUT=outputs/ear_music.npz scripts/infer_ear.sh --music assets/examples/mu
 
 Each run saves both the reference and executed motion. See [tracking and visualization](docs/tracking.md#inspect-the-rollout) to compare them.
 
-**Real-World Deployment Code: Coming Soon.**
+The release does not include the tracking policy or hardware deployment code.
 
 ## Training
 
@@ -110,4 +121,4 @@ See the [training guide](docs/training.md) to run individual stages, resume a ch
 
 MotionRelay builds on [OMG](https://github.com/Tsinghua-MARS-Lab/OMG) from MARS Lab, Tsinghua University, and uses [GMR](https://github.com/YanjieZe/GMR) for retargeting and [MimicLite](https://github.com/Roboparty/MimicLite) for tracking.
 
-The code is distributed under the [MIT License](LICENSE). See the [third-party notices](motionrelay/utils/rotation_conversions.py). Unitree assets, datasets, pretrained models, and external controllers retain their respective terms.
+The code is distributed under the [MIT License](LICENSE). MotionRelay's own model weights are licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). The bundled T5-base encoder remains under [Apache-2.0](https://huggingface.co/vvamanda/MotionRelay/blob/main/LICENSE-T5.txt). See the [third-party notices](motionrelay/utils/rotation_conversions.py). Unitree assets, datasets, and external controllers retain their respective terms.
