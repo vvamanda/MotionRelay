@@ -52,7 +52,7 @@ models/motionrelay/
     └── latent_stats_train.npz
 ```
 
-**External dependencies.** Both modalities use [T5-base](https://huggingface.co/google-t5/t5-base). Place it in `models/t5-base/` or run `export T5_BASE_MODEL=google-t5/t5-base` to load it from Hugging Face.
+**Text encoder.** MotionRelay uses [T5-base](https://huggingface.co/google-t5/t5-base) to encode text prompts. Place it in `models/t5-base/` or run `export T5_BASE_MODEL=google-t5/t5-base` to load it from Hugging Face.
 
 ## Inference
 ### Offline Inference

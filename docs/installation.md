@@ -28,7 +28,7 @@ The inference scripts use `models/motionrelay/` by default. Set `MOTIONRELAY_MOD
 
 Use the VAE and one generator. Keep their matching `g1_125d_stats.json` and `latent_stats_train.npz` together in `stats/`. See [Local checkpoints](inference.md#local-checkpoints) for training outputs.
 
-[T5-base](https://huggingface.co/google-t5/t5-base) encodes text prompts. The shared generator loads it for both text and music. Place the model and tokenizer in `models/t5-base/`, point `T5_BASE_MODEL` to a local snapshot, or load from Hugging Face.
+[T5-base](https://huggingface.co/google-t5/t5-base) encodes text prompts. Place the model and tokenizer in `models/t5-base/`, point `T5_BASE_MODEL` to a local snapshot, or load them from Hugging Face:
 
 ```bash
 export T5_BASE_MODEL=google-t5/t5-base

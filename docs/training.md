@@ -2,7 +2,7 @@
 
 # Reproduce the training schedule
 
-Start with the [prepared G1 datasets](data_preparation.md) and configure [T5-base](installation.md#model-resources) for the teacher and student. VAE training does not require T5-base. [Figure 2](../assets/figures/method.png) shows how the stages connect to the inference loop.
+Start with the [prepared G1 datasets](data_preparation.md). The teacher and student use [T5-base](installation.md#model-resources) to encode text prompts. VAE training does not require a text encoder. [Figure 2](../assets/figures/method.png) shows how the stages connect to the inference loop.
 
 ## Training paths
 

@@ -127,6 +127,6 @@ scripts/infer_text.sh --text "person is walking normally in a circle" \
 
 - `--checkpoint` overrides only the generator weight path. `--model` selects the sampling schedule.
 - The [loader](../motionrelay/utils/config.py) accepts raw state dictionaries and Lightning checkpoints, selects `student.*` when present, and checks generator keys strictly. VAE weights use the `vae.` prefix.
-- `--model-config` reads the saved `model` section, remaps historical paths for matching classes and renames `rtc_training_max_delay` to `ear_training_max_delay`. It retains the current statistics, kinematics, VAE and T5 paths.
+- `--model-config` reads the saved `model` section, remaps historical paths for matching classes and renames `rtc_training_max_delay` to `ear_training_max_delay`. It retains the current paths for statistics, kinematics, the VAE and the T5-base text encoder.
 
 </details>
