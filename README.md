@@ -55,21 +55,6 @@ models/motionrelay/
 **External dependencies.** Both modalities use [T5-base](https://huggingface.co/google-t5/t5-base). Place it in `models/t5-base/` or run `export T5_BASE_MODEL=google-t5/t5-base` to load it from Hugging Face.
 
 ## Inference
-
-Offline generation and online EAR use the same example inputs. Each pose file contains a single ground-truth G1 frame. MotionRelay repeats that pose to initialize 250 frames of history, then generates the motion from the prompt or audio.
-
-| Example | Source | Initial pose | Seed | Duration |
-|:--|:--|:--|--:|--:|
-| Walking in a circle | HumanML3D `000021` | [text_pose.npz](assets/examples/text_pose.npz) | 2028 | 9 s |
-| Dancing to [music.wav](assets/examples/music.wav) | FineDance `008-1` | [music_pose.npz](assets/examples/music_pose.npz) | 2029 | 60 s |
-
-<details>
-<summary>Compare the two initial poses in 360°</summary>
-
-![Camera orbit around the fixed G1 poses for walking (left) and dancing (right).](assets/examples/initial_poses.gif)
-
-</details>
-
 ### Offline Inference
 
 Generate and render the examples without MimicLite or a physics simulator.
@@ -82,7 +67,7 @@ scripts/infer_music.sh
 scripts/visualize.sh outputs/music.npz --output outputs/music.mp4
 ```
 
-The renderer writes silent videos. See the [inference guide](docs/inference.md#custom-inputs) to change the prompt, audio, initial pose, or seed.
+See the [inference guide](docs/inference.md#custom-inputs) to change the prompt, audio, initial pose, or seed.
 
 ### Online Inference with EAR
 
