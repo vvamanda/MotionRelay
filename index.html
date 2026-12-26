@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MotionRelay · Real-Time Generation and Continuous Execution of Long-Horizon Humanoid Motions</title>
+  <meta name="description" content="Watch a Unitree G1 follow text instructions and dance to music as MotionRelay generates the next motion while the robot is moving.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+  <link rel="preload" href="assets/pose-14.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="file" viewBox="0 0 24 24"><path d="M6 2h8l6 6v11.5a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><path d="M13.5 2.5v5a1 1 0 0 0 1 1h5M8 13h8m-8 4h6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.8c0-1.5 1.6-2.3 2.8-1.5l11 7.1c1.2.8 1.2 2.4 0 3.2l-11 7.1A1.8 1.8 0 0 1 6 19.2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M10 8.4v7.2l5.8-3.6Z" fill="currentColor" stroke-width="1.4"/></symbol>
+    <symbol id="quote" viewBox="0 0 24 24"><path d="M4.5 5h4A1.5 1.5 0 0 1 10 6.5v5C10 16 8 18 4 19v-3c2-1 2.7-2.2 2.7-3.7H4.5A1.5 1.5 0 0 1 3 10.8V6.5A1.5 1.5 0 0 1 4.5 5zm11 0h4A1.5 1.5 0 0 1 21 6.5v5c0 4.5-2 6.5-6 7.5v-3c2-1 2.7-2.2 2.7-3.7h-2.2a1.5 1.5 0 0 1-1.5-1.5V6.5A1.5 1.5 0 0 1 15.5 5z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="text" viewBox="0 0 24 24"><path d="M5 3.5h14A2.5 2.5 0 0 1 21.5 6v9A2.5 2.5 0 0 1 19 17.5h-9L5 21v-3.5A2.5 2.5 0 0 1 2.5 15V6A2.5 2.5 0 0 1 5 3.5Z"/><path d="M7.3 8.5h9.4m-9.4 4h6.4"/></symbol>
+    <symbol id="music" viewBox="0 0 24 24"><path d="M8.5 17V5L21 2v12M8.5 9l12.5-3"/><ellipse cx="5.5" cy="18" rx="3.1" ry="2.7"/><ellipse cx="18" cy="15" rx="3.1" ry="2.7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></symbol>
+  </svg>
+  <a class="skip" href="#overview">Skip to content</a>
+  <header>
+    <div class="wrap topbar">
+      <a href="#overview" class="brand"><img width="62" height="58" alt="" src="assets/mark.svg">MotionRelay</a>
+      <nav id="nav" aria-label="Main">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#demos">Demos</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <button type="button" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg><use href="#menu"/></svg></button>
+    </div>
+  </header>
+  <main>
+    <section id="overview" class="hero" aria-labelledby="title">
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <h1 id="title">Motion<span>Relay</span></h1>
+          <p class="subtitle">Real-Time Generation and Continuous Execution of Long‑Horizon Humanoid Motions</p>
+          <div class="authors">
+            <a href="mailto:guiyuwei26@mails.ucas.ac.cn">Gui Yuwei<sup>1,2,3</sup></a>
+            <a href="mailto:yuanshuai261@mails.ucas.ac.cn">Shuai Yuan<sup>2,3</sup></a>
+            <a href="mailto:siyuan.meng@noetixrobotics.com">Siyuan Meng<sup>3</sup></a>
+            <a href="mailto:wenhaocui@noetixrobotics.com">Wenhao Cui<sup>3,†</sup></a>
+            <a href="mailto:houruibing@ict.ac.cn">Ruibing Hou<sup>1,†</sup></a>
+            <a href="mailto:bpma@ucas.ac.cn">Bingpeng Ma<sup>2</sup></a>
+            <a href="mailto:sgshan@ict.ac.cn">Shiguang Shan<sup>1,2</sup></a>
+          </div>
+          <div class="affiliations">
+            <span><sup>1</sup><span>Institute of Computing Technology, CAS</span></span>
+            <span><sup>2</sup><span>University of Chinese Academy of Sciences</span></span>
+            <span><sup>3</sup>Noetix Robotics</span>
+            <span class="correspond"><sup>†</sup><span>Corresponding authors</span></span>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="assets/MotionRelay.pdf" target="_blank" rel="noopener"><svg><use href="#file"/></svg><span>Paper</span></a>
+            <button type="button" class="btn" data-play="0"><svg><use href="#film"/></svg><span>Watch video</span></button>
+            <a class="btn hf-link" href="https://huggingface.co/vvamanda/MotionRelay" target="_blank" rel="noopener noreferrer" aria-label="MotionRelay models on Hugging Face"><span aria-hidden="true">🤗</span>Hugging Face</a>
+            <a href="#citation" class="btn"><svg><use href="#quote"/></svg>BibTeX</a>
+          </div>
+        </div>
+        <div class="stage" role="group" aria-label="Simulated motion sequences">
+          <div class="art">
+            <div class="grid-field"><div></div></div>
+            <svg class="track" viewBox="0 0 680 512" aria-hidden="true">
+              <defs>
+                <linearGradient id="trace" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stop-color="#85baff" stop-opacity="0"/><stop offset=".25" stop-color="#267aff"/><stop offset=".67" stop-color="#3085fd" stop-opacity=".68"/><stop offset="1" stop-color="#91caff" stop-opacity="0"/></linearGradient>
+              </defs>
+              <path d="M-40 498 C54 485 99 457 158 438 S359 389 466 345 S650 286 760 279" fill="none" stroke="url(#trace)" stroke-width="2.2"/>
+              <path d="M-30 506 C66 491 106 456 189 442 S363 424 475 358 S682 318 763 294" fill="none" stroke="url(#trace)" stroke-width="1.4" stroke-dasharray="4 6"/>
+              <g stroke="#fff" stroke-width="2" fill="#488ef8"><circle cx="90" cy="465" r="5"/><circle cx="333" cy="387" r="4"/><circle cx="587" cy="302" r="4"/></g>
+            </svg>
+            <div class="shadow-plane"></div>
+            <img class="pose walk is-on" src="assets/pose-14.webp" alt="Overlapping blue renderings trace a humanoid robot’s stride." fetchpriority="high">
+            <img class="pose gesture" src="assets/pose-15.webp" alt="A humanoid lifts and sweeps its arms." aria-hidden="true">
+            <img class="pose steps" src="assets/pose-17.webp" alt="A series of poses follows the robot stepping sideways." aria-hidden="true">
+          </div>
+          <div class="slides">
+            <button type="button" aria-label="Walking" aria-pressed="true"></button>
+            <button type="button" aria-label="Arm movement" aria-pressed="false"></button>
+            <button type="button" aria-label="Side steps" aria-pressed="false"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="demos" class="section wrap" aria-labelledby="demoTitle">
+      <div class="section-top">
+        <h2 id="demoTitle">Real-world demos</h2>
+        <div class="switch" role="group" aria-label="Demo type">
+          <button type="button" aria-pressed="true" data-demo="text"><svg><use href="#text"/></svg><span>Text-driven</span></button>
+          <button type="button" aria-pressed="false" data-demo="music"><svg><use href="#music"/></svg><span>Music-driven</span></button>
+        </div>
+      </div>
+      <div id="gallery" class="gallery" aria-live="polite"></div>
+      <div class="demo-note">
+        <button type="button" class="plain" data-play="0"><svg><use href="#list"/></svg><span>All chapters</span><span class="duration">04:35</span></button>
+      </div>
+    </section>
+    <section class="tint" id="method" aria-labelledby="methodTitle">
+      <div class="wrap section">
+        <div class="method-title"><h2 id="methodTitle">Method Overview</h2><button id="readAbstract" class="plain" type="button"><svg><use href="#file"/></svg><span>Read abstract</span></button></div>
+        <p class="lead">MotionRelay plans the next movement while the robot is still performing the current one. A generator turns text or music into five seconds of motion. The robot tracks that motion at 50 Hz. When a new command arrives, the system keeps the steps the robot has already committed to and blends in the new trajectory.</p>
+        <div class="method-grid">
+          <button class="diagram" type="button" aria-label="Enlarge the method diagram">
+            <img src="assets/framework.png" alt="MotionRelay training, distillation and online execution pipeline from the paper" width="2306" height="1489" loading="lazy">
+            <span><svg><use href="#expand"/></svg></span>
+          </button>
+          <div class="mechanisms">
+            <article>
+              <h3>Continuation-Aware Generation</h3>
+              <p>The model learns to continue from prefixes of different lengths and from its own past predictions. This reduces drift over long sequences.</p>
+            </article>
+            <article>
+              <h3>Trajectory-Guided Distillation</h3>
+              <p>A four-step student learns from both the intermediate states and the final prediction of a 50-step teacher, cutting the time needed to generate each segment.</p>
+            </article>
+            <article>
+              <h3>Execution-Aligned Relay</h3>
+              <p>The tracker reserves 30 frames of motion. When a new segment arrives, the system skips elapsed frames, preserves the remaining commitment and blends the transition over 12 frames.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="results" class="section wrap" aria-labelledby="resultsTitle">
+      <div class="section-top">
+        <h2 id="resultsTitle">Results</h2>
+        <div class="switch" role="group" aria-label="Evaluation condition">
+          <button type="button" aria-pressed="true" data-result="text"><svg><use href="#text"/></svg><span>Text-driven</span></button>
+          <button type="button" aria-pressed="false" data-result="music"><svg><use href="#music"/></svg><span>Music-driven</span></button>
+        </div>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div class="latency">
+          <h3>Generation time per segment</h3>
+          <div class="stat"><b id="faster"></b><span>speedup over the 50-step teacher</span></div>
+          <div id="bars"></div>
+          <p class="muted">Each segment contains 250 frames. With either input, the four-step model finishes within the 0.6 s reserved for the current motion.</p>
+        </div>
+        <div class="continuity">
+          <h3>Smoothness at transitions</h3>
+          <p class="muted">The baseline only compensates for delay. MotionRelay also preserves planned frames and blends the transition. Lower values indicate smoother motion.</p>
+          <div id="comparison"></div>
+        </div>
+      </div>
+      <div class="hardware"><strong>On-robot latency</strong><span id="hardwareText"></span></div>
+      <details class="bench">
+        <summary><span>Motion quality and tracking benchmarks</span><span id="dataset"></span></summary>
+        <div id="tableWrap" tabindex="0" role="region" aria-label="Benchmark table"></div>
+        <p class="muted" id="notes"></p>
+      </details>
+      <p class="sources"><span>Data from </span><a href="assets/MotionRelay.pdf#page=7" target="_blank" rel="noopener">Table 1</a>, <a href="assets/MotionRelay.pdf#page=8" target="_blank" rel="noopener">Tables 2 and 3</a> <span>and</span> <a href="assets/MotionRelay.pdf#page=17" target="_blank" rel="noopener">Table S2</a>.</p>
+    </section>
+    <section id="citation" class="tint" aria-labelledby="citeTitle">
+      <div class="section wrap">
+        <div class="section-top"><h2 id="citeTitle">Citation</h2>
+          <button class="btn small" id="copyBtn" type="button"><svg><use href="#copy"/></svg><span aria-live="polite">Copy BibTeX</span></button>
+        </div>
+        <pre tabindex="0"><code id="bib">@misc{gui2026motionrelay,
+  title  = {{MotionRelay}: Real-Time Generation and Continuous Execution of Long-Horizon Humanoid Motions},
+  author = {Gui, Yuwei and Yuan, Shuai and Meng, Siyuan and Cui, Wenhao and
+            Hou, Ruibing and Ma, Bingpeng and Shan, Shiguang},
+  year   = {2026},
+  note   = {Manuscript}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="#overview" class="brand"><img width="56" height="52" alt="" src="assets/mark.svg">MotionRelay</a>
+    <a href="#overview" class="plain">Back to top</a>
+  </footer>
+  <dialog id="abstract" aria-labelledby="abstractTitle">
+    <div class="modal-bar">
+      <h3 id="abstractTitle">Abstract</h3>
+      <button class="dismiss" type="button" aria-label="Close"><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="abstract-copy">
+      <p>Recent advances in multimodal motion generation and whole-body control have enabled humanoid robots to perform expressive motions conditioned on text or music. However, generating an entire reference trajectory before execution delays motion onset and prevents the robot from responding to new commands mid-motion. Generating reference segments concurrently with tracking reduces startup latency, but each segment must arrive before the execution buffer runs out and continue smoothly from already committed frames.</p>
+      <p>We present MotionRelay, an online framework that coordinates concurrent motion generation and whole-body tracking across segment boundaries and command switches. Its Execution-Aligned Relay synchronizes newly generated segments with the advancing execution timeline while preserving committed frames. Variable-prefix training promotes coherent continuation, and four-step flow distillation enables low-latency synthesis.</p>
+      <p>In simulation, MotionRelay substantially reduces boundary discontinuities at segment boundaries while maintaining motion quality and tracking stability. On a physical Unitree G1 humanoid, MotionRelay enables smooth motion transitions in response to real-time text commands and uninterrupted tracking of minute-long music-driven performance.</p>
+    </div>
+  </dialog>
+  <dialog id="viewer" aria-labelledby="videoTitle">
+    <div class="modal-bar">
+      <h3 id="videoTitle">MotionRelay on Unitree G1</h3>
+      <button class="dismiss" type="button" aria-label="Close"><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="view-grid">
+      <video id="movie" playsinline controls preload="none" src="assets/motionrelay.mp4" aria-label="Unitree G1 demonstration"></video>
+      <div id="chapters" role="group" aria-label="Chapters"></div>
+    </div>
+    <p hidden id="videoError"><span>This browser could not play the video.</span> <a href="assets/motionrelay.mp4" download>Download MP4</a></p>
+  </dialog>
+  <dialog id="zoom" aria-label="Method diagram">
+    <div class="modal-bar">
+      <h3>Method Overview</h3>
+      <button class="dismiss" type="button" aria-label="Close"><svg><use href="#close"/></svg></button>
+    </div>
+    <div class="zoom-frame"><img src="assets/framework.png" alt="MotionRelay method overview"></div>
+  </dialog>
+</body>
+</html>
