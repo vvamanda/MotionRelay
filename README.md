@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://arxiv.org/abs/2612.05191">Paper</a> · Project Page (Coming Soon) · <a href="https://huggingface.co/vvamanda/MotionRelay">Hugging Face</a></strong>
+  <strong><a href="https://arxiv.org/abs/2612.05191">Paper</a> · <a href="https://vvamanda.github.io/MotionRelay/">Project Page</a> · <a href="https://huggingface.co/vvamanda/MotionRelay">Hugging Face</a></strong>
 </p>
 
 ![MotionRelay on Unitree G1, from text-guided gestures to a continuous minute-long dance.](assets/figures/teaser.png)
